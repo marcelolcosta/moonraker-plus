@@ -12,11 +12,11 @@ import re
 from typing import Any
 
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
 from .const import CONF_MACROS, DOMAIN
 from .coordinator import MoonrakerConfigEntry
+from .device import printer_device
 from .entity import slug
 from .fan import fan_key
 from .number import target_key
@@ -38,7 +38,7 @@ def build_layout(hass: HomeAssistant, entry: MoonrakerConfigEntry) -> dict[str, 
         reg = ent_reg.async_get(entity_id)
         return None if reg is not None and reg.disabled_by is not None else entity_id
 
-    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, base)})
+    device = printer_device(hass, entry)
 
     heaters: list[dict[str, Any]] = []
     temperatures: list[dict[str, Any]] = []

@@ -145,15 +145,22 @@ class Printer:
         self.state.connected = True
         self.state.server_info = await self.client.call("server.info")
         self.state.klippy_state = self.state.server_info.get("klippy_state")
-        try:
-            self.state.webcams = (await self.client.call("server.webcams.list")).get("webcams", [])
-        except MoonrakerError:
-            self.state.webcams = []
+        await self._fetch_webcams()
         if self.state.klippy_state == "ready":
             await self._init_klippy()
         self._notify()
 
+    async def _fetch_webcams(self) -> None:
+        """Moonraker's webcam list. Kept on failure: an error mustn't make cameras vanish."""
+        try:
+            self.state.webcams = (await self.client.call("server.webcams.list")).get("webcams", [])
+        except MoonrakerError as exc:
+            _LOGGER.debug("%s: webcam list failed: %s", self.name, exc)
+
     async def _init_klippy(self) -> None:
+        # Re-read the webcam list too: right after boot Moonraker may not have loaded it yet.
+        # A change shows up in the coordinator's entity signature and reloads the entities.
+        await self._fetch_webcams()
         self.state.printer_info = await self.client.call("printer.info")
         objects = (await self.client.call("printer.objects.list"))["objects"]
         self.state.set_objects(objects)

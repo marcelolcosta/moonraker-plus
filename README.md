@@ -24,8 +24,9 @@ toolchanger.
   restart exists but is disabled by default.
 - Print events (started, paused or filament runout, resumed, completed, cancelled, error,
   Klipper shutdown) as device triggers, plus a ready-made blueprint for phone notifications.
-- Cameras from Moonraker's webcam list: MJPEG streams, or snapshot-only cameras for WebRTC and
-  other services.
+- Cameras from Moonraker's webcam list: RTSP when the camera service offers it, otherwise MJPEG,
+  otherwise snapshot-only. A camera recovers on its own when the printer or its camera service
+  starts after Home Assistant, and it's unavailable while the printer is off.
 
 ## Dashboard
 
@@ -176,11 +177,18 @@ whose data holds `type`, `printer`, `filename`, `message`, `progress`, `print_du
 Creality stock-firmware cameras (K2 series) are detected automatically. They're WebRTC on port
 8000, and HA's built-in go2rtc handles the live view and snapshots.
 
+**Snapmaker U1 (paxx firmware):** for the best camera, turn on **Camera RTSP Stream** in the
+printer's firmware-config page (`http://<printer-ip>/firmware-config/`, Camera section). The
+integration then uses `rtsp://<printer-ip>:8554/stream`, which plays smoothly both live and in
+HA's fallback player. Without RTSP it uses the MJPEG stream, which works everywhere but uses
+more bandwidth. Changing the setting needs no reconfiguration: the camera switches within a
+minute or on the next stream.
+
 ## Supported printers
 
 Tested with stock Klipper/Moonraker (Mainsail), Happy Hare (ERCF), the Creality K2 Plus on stock
-firmware (CFS and WebRTC camera), and the Snapmaker U1 on paxx firmware (toolchanger and H.264
-camera). Other Klipper printers running Moonraker should work; the integration discovers each
+firmware (CFS and WebRTC camera), and the Snapmaker U1 on paxx firmware (toolchanger, RTSP or
+MJPEG camera). Other Klipper printers running Moonraker should work; the integration discovers each
 printer's heaters, fans, sensors and lights by itself.
 
 ## License

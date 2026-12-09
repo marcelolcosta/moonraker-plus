@@ -10,10 +10,10 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.core import callback
-from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
 from .const import DOMAIN
+from .device import printer_device
 
 if TYPE_CHECKING:
     from .coordinator import MoonrakerCoordinator
@@ -109,8 +109,7 @@ class PrintEventTracker:
 
     def _fire(self, event: str, message: str | None, previous: str | None = None) -> None:
         entry = self.c.config_entry
-        base = entry.unique_id or entry.entry_id
-        device = dr.async_get(self.c.hass).async_get_device(identifiers={(DOMAIN, base)})
+        device = printer_device(self.c.hass, entry)
         job = self.c.state.job
         data: dict[str, Any] = {
             "device_id": device.id if device else None,
