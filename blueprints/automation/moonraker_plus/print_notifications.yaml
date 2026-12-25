@@ -108,9 +108,13 @@ variables:
     {% elif d.type == 'print_resumed' %}{{ file }}{{ pct }}
     {% elif d.type == 'print_cancelled' %}{{ file }}{{ pct }} after {{ duration }}
     {% else %}{{ d.message or 'Check the printer' }}{% endif %}
+  # Only attach a picture that can be loaded; otherwise the phone or watch shows an error.
+  # A camera that is unavailable falls back to the print thumbnail.
   picture: >-
-    {% if image_choice == 'thumbnail' and d.thumbnail_entity %}/api/image_proxy/{{ d.thumbnail_entity }}
-    {% elif image_choice == 'camera' and d.camera_entity %}/api/camera_proxy/{{ d.camera_entity }}
+    {% set cam = d.camera_entity if image_choice == 'camera' and d.camera_entity and has_value(d.camera_entity) else none %}
+    {% set thumb = d.thumbnail_entity if image_choice != 'none' and d.thumbnail_entity and has_value(d.thumbnail_entity) else none %}
+    {% if cam %}/api/camera_proxy/{{ cam }}
+    {% elif thumb %}/api/image_proxy/{{ thumb }}
     {% endif %}
 
   notify_data: >-

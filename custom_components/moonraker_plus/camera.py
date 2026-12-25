@@ -278,12 +278,15 @@ class StreamSourceCamera(_PrinterCamera):
     """Native camera whose live view and stills are served by HA's go2rtc."""
 
     _attr_supported_features = CameraEntityFeature.STREAM
-    _attr_use_stream_for_stills = True
 
     def __init__(self, c: MoonrakerCoordinator, name: str, source: str, uid: str) -> None:
         super().__init__(c, name, uid)
         self._source = source
         self._attr_extra_state_attributes = {"stream_source": source.split("#", 1)[0], "service": source.split(":", 1)[0]}
+
+    @property
+    def use_stream_for_stills(self) -> bool:
+        return True  # must be a property: Camera has no _attr_ counterpart for it
 
     async def stream_source(self) -> str | None:
         return self._source
